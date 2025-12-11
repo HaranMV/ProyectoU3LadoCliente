@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Simulador</title>
+</head>
+<body>
+    <header class="simuladorHeader">
+        <h1 id="tituloEstructura">Simulador</h1>
+        <a href="index.html" class="regresarBtn">← Regresar</a>
+    </header>
+
+    <section class="simuladorContenedor">
+
+        <div class="descripcion">
+            <h2 id="titulo"></h2>
+            <p id="subtitulo"></p>
+        </div>
+
+        <div class="simulacion">
+            <div id="estructuravisual" class="estructuraVisual">
+                <div id="contenedorEstructura"></div>
+            </div>
+        </div>
+
+        <p id="mensaje"></p>
+
+        <div class="controles">
+            <input type="text" id="inputValor" placeholder="Ingresa un valor">
+            <button id="btnagregar" class="btnAgregar">Entrar</button>
+            <button id="btneliminar" class="btnEliminar">Salir</button>
+        </div>
+
+    </section>
+
+    <script>
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const tipo = urlParams.get("type");
+
+        const tituloEstructura = document.getElementById("tituloEstructura");
+        const titulo = document.getElementById("titulo");
+        const subtitulo = document.getElementById("subtitulo");
+        const descripcion = document.getElementById("textoDescripcion");
+        const header = document.querySelector(".simuladorHeader");
+
+        const paginas = {
+            pila: {
+                header: "linear-gradient(135deg, #7b00ff, #bf00ff)",
+                titulo: "Simulador de Pilas",
+                color: "#a64dff"
+            },
+            cola: {
+                header: "linear-gradient(135deg, #058c4c, #0bbf6a)",
+                titulo: "Simulador de Colas",
+                color: "#0bbf6a"
+            }
+        };
+
+        if (tipo === "pila") {
+            header.style.background = paginas.pila.header;
+            tituloEstructura.textContent = paginas.pila.titulo;
+            titulo.style.color = paginas.pila.color;
+        }
+
+        if (tipo === "cola") {
+            header.style.background = paginas.cola.header;
+            tituloEstructura.textContent = paginas.cola.titulo;
+            titulo.style.color = paginas.cola.color;
+        }
+
+        
+        async function CargarDatosSimulacion() {
+
+            const respuesta = await fetch("/api/estructuras");
+
+            if (respuesta.ok) {
+                const data = await respuesta.json();
+                const estructura = data.find(x => x.titulo.toLowerCase().includes(tipo));
+
+                document.getElementById("titulo").textContent = estructura.titulo;
+                document.getElementById("subtitulo").textContent = estructura.subtitulo;
+            }
+        }
+
+        CargarDatosSimulacion();
+
+        const estructuraDatos = [];
+
+        const contenedor = document.getElementById("contenedorEstructura");
+        const input = document.getElementById("inputValor");
+        const btnAgregar = document.getElementById("btnagregar");
+        const btnEliminar = document.getElementById("btneliminar");
+        const mensaje = document.getElementById("mensaje");
+
+        if (contenedor) {
+            if (tipo === "pila") {
+                contenedor.style.display = "flex";
+                contenedor.style.flexDirection = "column-reverse"; 
+                contenedor.style.alignItems = "center";
+                contenedor.style.gap = "12px";
+            } else {
+                contenedor.style.display = "flex";
+                contenedor.style.flexDirection = "column";
+                contenedor.style.alignItems = "center";
+                contenedor.style.gap = "12px";
+            }
+        }
+
+        function CrearElemento(valor) {
+            const div = document.createElement("div");
+            div.classList.add("elemento");
+
+            if (tipo === "pila") {
+                div.style.background = paginas.pila.color;
+                div.style.color = "#fff";
+            } else {
+                div.style.background = paginas.cola.color;
+                div.style.color = "#fff";
+            }
+            div.textContent = valor;
+            return div;
+        }
+
+        function VerAgregar(valor) {
+            const nodo = CrearElemento(valor);
+            nodo.classList.add("aparecer");
+            contenedor.appendChild(nodo);
+        }
+
+        function animaryEliminar(indice) {
+            const hijo = contenedor.children[indice];
+
+            hijo.style.animation = "desaparecer 0.25s ease-out forwards";
+
+            setTimeout(() => {                
+                if (hijo.parentElement) hijo.remove();
+            }, 250);
+
+        }
+
+        btnAgregar.addEventListener("click", function (e) {
+            const valor = input.value.trim();
+            if (!valor) {
+                mensaje.textContent = "Ingresa un valor";
+                mensaje.style.color = "red";
+                return; 
+            }
+
+            mensaje.style.color = "#444";
+
+            estructuraDatos.push(valor);
+            VerAgregar(valor);
+            input.value = "";
+            mensaje.textContent = ` "${valor}" ha entrado`;
+            input.focus();
+
+
+        });
+
+        btnEliminar.addEventListener("click", function (e) {
+            if (estructuraDatos.length === 0) {
+                mensaje.textContent = "La estructura esta vacía";                
+                return;
+            }
+
+            mensaje.textContent = "";
+            mensaje.style.color = "#444"
+
+            let indice;
+            let eliminado;
+
+            if (tipo == "pila") {
+                indice = estructuraDatos.length - 1;
+                eliminado = estructuraDatos.pop();
+            }
+            else {
+                indice = 0;
+                eliminado = estructuraDatos.shift();
+            }
+
+
+            animaryEliminar(indice);
+
+            mensaje.textContent = ` "${eliminado}" ha salido`;
+            document.getElementById("inputValor").focus();
+        });
+            
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Pilas y Colas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header class="header">
+        <h1 class="titulo">Simulador Interactivo de Pilas y Colas</h1>
+        <p class="subtitulo">Aprende cómo funcionan estas estructuras de datos de forma visual y dinámica</p>
+    </header>
+
+
+    <section class="introduccion">
+        <h2>¿Qué son las Pilas y las Colas?</h2>
+        
+        <p id="loader">Cargando información<span id="dots"></span></p>
+
+        
+        <div class="contenedorInfo">
+            <div class="pilasInfo">
+                <h3 id="tituloPila"></h3>
+                <p id="descripcionPila">
+
+                </p>
+                <p id="ejemploPila"></p>
+            </div>
+
+            <div class="colasInfo">
+                <h3 id="tituloCola"></h3>
+                <p id="descripcionCola">
+
+                </p>
+                <p id="ejemploCola"></p>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="botones">
+        <h2>Selecciona una simulación</h2>
+        <div class="botonesContenedor" id="contenedorBotones" style="display:none">
+            <a href="simulador.html?type=pila" class="btn pila-btn">Simular Pila</a>
+            <a href="simulador.html?type=cola" class="btn cola-btn">Simular Cola</a>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>Programación Lado Cliente – Alfredo Haran Mata Villa</p>
+    </footer>
+
+
+    <script>
+
+        let i = 0;
+        setInterval(() => {
+            const dots = ["", ".", "..", "..."];
+            document.getElementById("dots").textContent = dots[i];
+            i = (i + 1) % dots.length;
+        }, 300);
+
+        async function CargarInformacion() {
+
+            let respuesta = await fetch("/api/estructuras");
+            document.getElementById("loader").style.display = "block";                     
+
+            if (respuesta.ok) {
+                let data = await respuesta.json();
+
+                const pila = data.find(x => x.titulo.toLowerCase().includes("pila"));
+                if (pila) {
+                    document.getElementById("tituloPila").textContent = pila.titulo;
+                    document.getElementById("descripcionPila").textContent = pila.descripcion;
+                    document.getElementById("ejemploPila").innerHTML = `<strong>Ejemplo:</strong> ${pila.ejemplo}`;
+                }
+
+                const cola = data.find(x => x.titulo.toLowerCase().includes("cola"));
+                if (cola) {
+                    document.getElementById("tituloCola").textContent = cola.titulo;
+                    document.getElementById("descripcionCola").textContent = cola.descripcion;
+                    document.getElementById("ejemploCola").innerHTML = `<strong>Ejemplo:</strong> ${cola.ejemplo}`;
+                }
+                document.getElementById("loader").style.display = "none";
+                document.getElementById("contenedorBotones").style.display = "flex";
+            }
+
+        }
+
+        CargarInformacion().then(a => console.log("Información cargada, botones activados"));
+
+    </script>
+
+
+</body>
+</html>
+
